@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie UI — Single Film</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: #031e2a;
+        color: #fff0d0;
+      }
+
+      /* Top bar with icons */
+      .top-bar {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        z-index: 100;
+      }
+      .top-bar .icon {
+        width: 36px;
+        height: 36px;
+        cursor: pointer;
+        border-radius: 50%;
+        transition: transform 0.2s ease;
+      }
+      .top-bar .icon:hover {
+        transform: scale(1.1);
+      }
+      .top-bar .profile-icon {
+        object-fit: cover;
+      }
+      .points-badge {
+        background: #bd0000;
+        color: #fff0d0;
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 14px;
+      }
+
+      .movie-hero {
+        position: relative;
+        min-height: 100vh;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 80px;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        backdrop-filter: blur(12px);
+        background: rgba(0, 0, 0, 0.4);
+      }
+      .content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        gap: 40px;
+        align-items: flex-start;
+      }
+      .poster img {
+        width: 200px;
+        border-radius: 8px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
+      }
+      .details .rating {
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      .details .title {
+        font-size: 36px;
+        margin-bottom: 6px;
+      }
+      .details .title span {
+        font-size: 18px;
+        opacity: 0.8;
+      }
+      .genres {
+        margin: 12px 0;
+        opacity: 0.9;
+      }
+      .actions {
+        margin-top: 20px;
+      }
+      .actions button {
+        padding: 12px 20px;
+        margin-right: 12px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+        border-radius: 5px;
+      }
+      .play {
+        background: #e50914;
+        color: #fff;
+      }
+      .watchlist {
+        background: #333;
+        color: #fff;
+      }
+      .watchlist.added {
+        background: #28a745;
+        color: #fff;
+      }
+      .reviews-section,
+      .also-liked {
+        position: relative;
+        z-index: 2;
+        margin-top: 40px;
+      }
+      .reviews-section h2,
+      .also-liked h2 {
+        font-size: 24px;
+        margin-bottom: 14px;
+      }
+      .reviews-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .review-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(255, 240, 208, 0.05);
+        padding: 12px;
+        border-radius: 8px;
+      }
+      .review-item img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .review-item .review-content {
+        flex: 1;
+      }
+      .review-item .review-content .username {
+        font-weight: 600;
+      }
+      .review-item .review-content .user-rating {
+        color: #bd0000;
+      }
+      .also-liked .list {
+        display: flex;
+        gap: 12px;
+      }
+      .also-liked .item {
+        width: 120px;
+        height: 180px;
+        background: #222;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 6px;
+        font-size: 14px;
+        opacity: 0.8;
+        transition: transform 0.2s ease;
+      }
+      .also-liked .item:hover {
+        transform: scale(1.1);
+        opacity: 1;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+      .modal.hidden {
+        display: none;
+      }
+      .modal-card {
+        background: #03354c;
+        color: #fff0d0;
+        width: 420px;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+        position: relative;
+      }
+      .modal h2 {
+        font-family: "Playfair Display", serif;
+        font-size: 26px;
+        margin-bottom: 10px;
+      }
+      .modal p {
+        font-size: 14px;
+        color: rgba(255, 240, 208, 0.7);
+        margin-bottom: 20px;
+      }
+      .modal button {
+        width: 100%;
+      }
+      .close-btn {
+        position: absolute;
+        top: 14px;
+        right: 18px;
+        font-size: 26px;
+        cursor: pointer;
+        opacity: 0.8;
+      }
+      .stars-rating {
+        display: flex;
+        gap: 6px;
+        margin: 15px 0 10px;
+      }
+      .star {
+        position: relative;
+        font-size: 28px;
+        cursor: pointer;
+        color: rgba(255, 240, 208, 0.25);
+      }
+      .star.filled {
+        color: #bd0000;
+      }
+      .star.half-filled {
+        color: rgba(189, 0, 0, 0.5);
+      }
+      .rating-text {
+        font-size: 14px;
+        margin-bottom: 15px;
+        opacity: 0.8;
+      }
+      .like-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-bottom: 15px;
+        opacity: 0.8;
+      }
+      .like-row span:first-child {
+        font-size: 20px;
+      }
+      .like-row.liked span:first-child {
+        color: #bd0000;
+      }
+      textarea {
+        width: 100%;
+        background: rgba(255, 240, 208, 0.05);
+        border: 1px solid rgba(255, 240, 208, 0.15);
+        border-radius: 10px;
+        padding: 12px;
+        color: #fff0d0;
+        resize: none;
+        font-family: inherit;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <img
+        src="https://img.icons8.com/ios-glyphs/30/ffffff/home.png"
+        alt="Home"
+        class="icon"
+        onclick="goHome()"
+      />
+      <div class="points-badge" id="pointsBadge">Points: 0</div>
+      <img
+        src="https://i.pinimg.com/736x/1a/35/fa/1a35fa268846dab61c96bae90007bdc5.jpg"
+        alt="Profile"
+        class="icon profile-icon"
+        onclick="goProfile()"
+      />
+    </div>
+
+    <div class="movie-hero">
+      <div class="overlay"></div>
+      <div class="content">
+        <div class="poster">
+          <img
+            src="https://i.pinimg.com/736x/5e/eb/83/5eeb83c3bad8c173e7da0d01d64d2a2a.jpg"
+            alt="Movie Poster"
+          />
+        </div>
+        <div class="details">
+          <div class="rating">⭐ 8.0</div>
+          <h1 class="title">Her <span>(2013)</span></h1>
+          <p class="genres">Drama • Romance • Sci-Fi</p>
+          <div class="actions">
+            <button class="play" onclick="openRateModal()">RATE</button>
+            <button class="watchlist">♡ Add to Watchlist</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- USER REVIEWS -->
+      <div class="reviews-section">
+        <h2>User Reviews</h2>
+        <div class="reviews-list" id="userReviews"></div>
+      </div>
+
+      <!-- PEOPLE ALSO LIKED -->
+      <div class="also-liked">
+        <h2>People Also Liked</h2>
+        <div class="list">
+          <div class="item">Movie A</div>
+          <div class="item">Movie B</div>
+          <div class="item">Movie C</div>
+          <div class="item">Movie D</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RATE MODAL -->
+    <div id="rateModal" class="modal hidden" onclick="closeOnBg(event)">
+      <div class="modal-card">
+        <span class="close-btn" onclick="closeRateModal()">×</span>
+        <h2 id="rateTitle">Rate Movie</h2>
+        <p>Your honest opinion matters.</p>
+        <div class="stars-rating" id="stars"></div>
+        <div class="rating-text">
+          Rating: <strong><span id="ratingValue">0.0</span></strong> ★
+        </div>
+        <div class="like-row" onclick="toggleLike()">
+          <span id="likeIcon">♡</span><span>Liked this movie</span>
+        </div>
+        <textarea
+          id="reviewText"
+          placeholder="Write your review here (optional)..."
+          rows="4"
+        ></textarea>
+        <button class="btn primary" onclick="submitRating()">Submit</button>
+      </div>
+    </div>
+
+    <script>
+      const reviews = [
+        {
+          avatar: "https://i.pravatar.cc/40?img=1",
+          name: "Alice",
+          rating: "★★★★",
+          text: "Loved it!",
+        },
+        {
+          avatar: "https://i.pravatar.cc/40?img=2",
+          name: "Bob",
+          rating: "★★★",
+          text: "It was okay.",
+        },
+        {
+          avatar: "https://i.pravatar.cc/40?img=3",
+          name: "Charlie",
+          rating: "★★★★★",
+          text: "Masterpiece!",
+        },
+        {
+          avatar: "https://i.pravatar.cc/40?img=4",
+          name: "Dana",
+          rating: "★★★★",
+          text: "Really enjoyed.",
+        },
+        {
+          avatar: "https://i.pravatar.cc/40?img=5",
+          name: "Eve",
+          rating: "★★★",
+          text: "Not bad.",
+        },
+      ];
+
+      const userReviewsContainer = document.getElementById("userReviews");
+      reviews.forEach((r) => {
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `<img src="${r.avatar}" alt="${r.name}"><div class="review-content"><div class="username">${r.name}</div><div class="user-rating">${r.rating}</div><div class="text">${r.text}</div></div>`;
+        userReviewsContainer.appendChild(div);
+      });
+
+      let currentRating = 0,
+        liked = false,
+        userPoints = 0;
+
+      function createStars() {
+        const starsContainer = document.getElementById("stars");
+        starsContainer.innerHTML = "";
+        for (let i = 1; i <= 5; i++) {
+          const star = document.createElement("div");
+          star.classList.add("star");
+          star.innerHTML = "★";
+          star.addEventListener("click", (e) => {
+            const rect = star.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            if (clickX < rect.width / 2) setRating(i - 0.5);
+            else setRating(i);
+          });
+          starsContainer.appendChild(star);
+        }
+      }
+
+      function setRating(value) {
+        currentRating = value;
+        document.getElementById("ratingValue").textContent = value.toFixed(1);
+        document.querySelectorAll(".star").forEach((s, i) => {
+          const starIndex = i + 1;
+          s.classList.remove("filled", "half-filled");
+          if (starIndex <= value) s.classList.add("filled");
+          else if (starIndex - 0.5 === value) s.classList.add("half-filled");
+        });
+      }
+
+      function toggleLike() {
+        liked = !liked;
+        document.getElementById("likeIcon").textContent = liked ? "♥" : "♡";
+        document.querySelector(".like-row").classList.toggle("liked", liked);
+      }
+
+      function openRateModal() {
+        createStars();
+        setRating(0);
+        liked = false;
+        document.getElementById("likeIcon").textContent = "♡";
+        document.querySelector(".like-row").classList.remove("liked");
+        document.getElementById("reviewText").value = "";
+        document.getElementById("rateTitle").textContent = 'Rate "Her"';
+        document.getElementById("rateModal").classList.remove("hidden");
+      }
+
+      function closeRateModal() {
+        document.getElementById("rateModal").classList.add("hidden");
+      }
+
+      function closeOnBg(e) {
+        if (e.target === document.getElementById("rateModal")) closeRateModal();
+      }
+
+      function submitRating() {
+        const reviewText = document.getElementById("reviewText").value.trim();
+        let pointsEarned = 0;
+        if (currentRating > 0) pointsEarned = 1;
+        if (reviewText.length > 0) pointsEarned = 2;
+
+        userPoints += pointsEarned;
+
+        // Optionally, append the review to the reviews section
+        if (reviewText.length > 0) {
+          const div = document.createElement("div");
+          div.className = "review-item";
+          div.innerHTML = `<img src="https://i.pravatar.cc/40?img=6" alt="You"><div class="review-content"><div class="username">You</div><div class="user-rating">${"★".repeat(
+            Math.round(currentRating)
+          )}</div><div class="text">${reviewText}</div></div>`;
+          userReviewsContainer.prepend(div);
+        }
+
+        document.getElementById(
+          "pointsBadge"
+        ).textContent = `Points: ${userPoints}`;
+
+        alert(
+          `You earned ${pointsEarned} point(s)! Total points: ${userPoints}`
+        );
+        closeRateModal();
+      }
+
+      document
+        .querySelector(".watchlist")
+        .addEventListener("click", function () {
+          this.classList.toggle("added");
+          this.textContent = this.classList.contains("added")
+            ? "✔ Added"
+            : "♡ Add to Watchlist";
+        });
+
+      function goHome() {
+        window.location.href = "index.html";
+      }
+      function goProfile() {
+        window.location.href = "profile.html";
+      }
+    </script>
+  </body>
+</html>

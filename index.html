@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie Selector</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: #03354c;
+        color: #fff0d0;
+        overflow: hidden;
+      }
+      .hero {
+        position: relative;
+        height: 100vh;
+        width: 100%;
+        background-size: cover;
+        background-position: center right;
+        transition: background-image 0.6s ease;
+        display: flex;
+        flex-direction: column;
+        padding: 40px 60px;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to right, #03354c, rgba(0, 0, 0, 0));
+        pointer-events: none;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 2;
+        position: relative;
+        width: 100%;
+      }
+      .menu {
+        font-size: 22px;
+        cursor: pointer;
+      }
+      .nav-links {
+        position: absolute;
+        top: 40px;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        background: rgba(3, 53, 76, 0.95);
+        padding: 20px;
+        border-radius: 12px;
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: all 0.3s ease;
+      }
+      .nav-links.open {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .nav a {
+        text-decoration: none;
+        color: #fff0d0;
+        font-size: 14px;
+      }
+      .nav-title {
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+        text-align: center;
+      }
+      .nav-title span {
+        display: block;
+        font-size: 22px;
+        color: #bd0000;
+      }
+      .avatar-container {
+        width: 50px;
+        height: 50px;
+      }
+      .avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #bd0000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+        transition: transform 0.3s ease;
+      }
+      .avatar:hover {
+        transform: scale(1.1);
+      }
+      .content {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 2;
+      }
+      .left {
+        max-width: 480px;
+      }
+      .left h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 48px;
+        margin-bottom: 20px;
+      }
+      .left p {
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 30px;
+      }
+      .buttons {
+        display: flex;
+        gap: 15px;
+      }
+      .btn {
+        padding: 12px 28px;
+        border-radius: 30px;
+        font-size: 13px;
+        cursor: pointer;
+        border: 1px solid #fff0d0;
+        background: transparent;
+        color: #fff0d0;
+      }
+      .btn.primary {
+        background: #bd0000;
+        color: #fff0d0;
+        border: none;
+      }
+      .info {
+        text-align: right;
+        font-size: 13px;
+        line-height: 1.8;
+      }
+      .info span {
+        display: block;
+        color: rgba(255, 240, 208, 0.6);
+        font-size: 12px;
+      }
+      .thumbnails {
+        position: absolute;
+        bottom: 40px;
+        left: 60px;
+        display: flex;
+        gap: 14px;
+        z-index: 3;
+      }
+      .thumb {
+        width: 180px;
+        height: 270px;
+        border-radius: 10px;
+        background-size: cover;
+        background-position: center;
+        cursor: pointer;
+        transform: translateY(20px) scale(0.95);
+        opacity: 0.6;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 25px rgba(189, 0, 0, 0.5);
+      }
+      .thumb.active {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      .thumb:hover {
+        opacity: 0.9;
+      }
+      @media (max-width: 900px) {
+        .content {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 40px;
+        }
+        .info {
+          text-align: left;
+        }
+        .nav-title {
+          font-size: 16px;
+        }
+        .nav-title span {
+          font-size: 20px;
+        }
+        .avatar-container {
+          width: 40px;
+          height: 40px;
+        }
+      }
+      /* ===== MODAL ===== */
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+      .modal.hidden {
+        display: none;
+      }
+      .modal-card {
+        background: #03354c;
+        color: #fff0d0;
+        width: 420px;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+        position: relative;
+      }
+      .modal h2 {
+        font-family: "Playfair Display", serif;
+        font-size: 26px;
+        margin-bottom: 10px;
+      }
+      .modal p {
+        font-size: 14px;
+        color: rgba(255, 240, 208, 0.7);
+        margin-bottom: 20px;
+      }
+      .modal input[type="range"] {
+        width: 100%;
+        accent-color: #bd0000;
+        margin-bottom: 20px;
+      }
+      .modal button {
+        width: 100%;
+      }
+      .close-btn {
+        position: absolute;
+        top: 14px;
+        right: 18px;
+        font-size: 26px;
+        cursor: pointer;
+        opacity: 0.8;
+      }
+      .stars-rating {
+        display: flex;
+        gap: 6px;
+        margin: 15px 0 10px;
+      }
+      .star {
+        position: relative;
+        font-size: 28px;
+        cursor: pointer;
+        color: rgba(255, 240, 208, 0.25);
+      }
+      .star .half {
+        position: absolute;
+        inset: 0;
+        width: 50%;
+        overflow: hidden;
+      }
+      .star.filled {
+        color: #bd0000;
+      }
+      .rating-text {
+        font-size: 14px;
+        margin-bottom: 15px;
+        opacity: 0.8;
+      }
+      .like-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-bottom: 15px;
+        opacity: 0.8;
+      }
+      .like-row span:first-child {
+        font-size: 20px;
+      }
+      .like-row.liked span:first-child {
+        color: #bd0000;
+      }
+      textarea {
+        width: 100%;
+        background: rgba(255, 240, 208, 0.05);
+        border: 1px solid rgba(255, 240, 208, 0.15);
+        border-radius: 10px;
+        padding: 12px;
+        color: #fff0d0;
+        resize: none;
+        font-family: inherit;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="overlay"></div>
+      <nav class="nav">
+        <div class="nav-title">
+          THIS WEEK'S ROLLER'S<br /><span>TOP FILMS</span>
+        </div>
+        <div class="avatar-container">
+          <a href="profile.html">
+            <img
+              src="https://i.pinimg.com/736x/87/22/ec/8722ec261ddc86a44e7feb3b46836c10.jpg"
+              alt="Profile"
+              class="avatar"
+            />
+          </a>
+        </div>
+      </nav>
+
+      <div class="content">
+        <div class="left">
+          <h1 id="title"></h1>
+          <p id="description"></p>
+          <div class="buttons">
+            <button class="btn primary" onclick="openRateModal()">RATE</button>
+            <button class="btn" onclick="goToMovie()">LEARN MORE</button>
+          </div>
+        </div>
+        <div class="info" id="info"></div>
+      </div>
+
+      <div class="thumbnails" id="thumbnails"></div>
+    </section>
+
+    <!-- RATE MODAL -->
+    <div id="rateModal" class="modal hidden" onclick="closeOnBg(event)">
+      <div class="modal-card">
+        <span class="close-btn" onclick="closeRateModal()">×</span>
+        <h2 id="rateTitle">Rate Movie</h2>
+        <p>Your honest opinion matters.</p>
+        <div class="stars-rating" id="stars"></div>
+        <div class="rating-text">
+          Rating: <strong><span id="ratingValue">0.0</span></strong> ★
+        </div>
+        <div class="like-row" onclick="toggleLike()">
+          <span id="likeIcon">♡</span><span>Liked this movie</span>
+        </div>
+        <textarea
+          id="reviewText"
+          placeholder="Write your review here (optional)..."
+          rows="4"
+        ></textarea>
+        <button class="btn primary" onclick="submitRating()">Submit</button>
+      </div>
+    </div>
+
+    <script>
+      const movies = [
+        {
+          title: "Joker",
+          image:
+            "https://i.pinimg.com/1200x/1b/ce/1c/1bce1cdaee42286b0dc2d2d4f506a531.jpg",
+          poster:
+            "https://i.pinimg.com/1200x/44/da/67/44da67389daab7a5ccd36679d8fa58a8.jpg",
+          description:
+            "A failed comedian descends into madness and becomes Gotham’s most infamous villain.",
+          info: {
+            Genre: "Drama, Crime",
+            Director: "Todd Phillips",
+            Music: "Hildur Guðnadóttir",
+          },
+        },
+        {
+          title: "There Will Be Blood",
+          image:
+            "https://i.pinimg.com/1200x/f4/4b/cb/f44bcb89478121e37679c10c40641707.jpg",
+          poster:
+            "https://i.pinimg.com/736x/76/48/2a/76482aefd51a74c7f544173b343b4095.jpg",
+          description:
+            "A ruthless oil prospector builds an empire at any cost in early 20th-century America.",
+          info: {
+            Genre: "Drama",
+            Director: "Paul Thomas Anderson",
+            Music: "Jonny Greenwood",
+          },
+        },
+        {
+          title: "2001: A Space Odyssey",
+          image:
+            "https://i.pinimg.com/736x/fc/4a/4d/fc4a4d4cdb545860daf1530e6a871e8a.jpg",
+          poster:
+            "https://i.pinimg.com/originals/0e/20/09/0e2009c75b152b763a89e381e6640c0f.gif",
+          description:
+            "Humanity’s evolution unfolds under the gaze of a mysterious artificial intelligence.",
+          info: {
+            Genre: "Sci-Fi",
+            Director: "Stanley Kubrick",
+            Music: "Various",
+          },
+        },
+        {
+          title: "Star Wars",
+          image:
+            "https://i.pinimg.com/1200x/90/db/80/90db80db17e99d037bbeb76cace621d2.jpg",
+          poster:
+            "https://i.pinimg.com/736x/d9/d1/39/d9d13948bbb6fb4ebe36def68cd195e8.jpg",
+          description:
+            "A farm boy becomes a hero in a galaxy torn apart by war and destiny.",
+          info: {
+            Genre: "Sci-Fi, Fantasy",
+            Director: "George Lucas",
+            Music: "John Williams",
+          },
+        },
+        {
+          title: "It 2",
+          image:
+            "https://i.pinimg.com/1200x/ba/92/5e/ba925e81458da9644bd4f312dde6c5f3.jpg",
+          poster:
+            "https://i.pinimg.com/736x/9e/7f/0b/9e7f0ba6c0ccef4f3a51d0e53b52a97e.jpg",
+          description: "The clown is back in town",
+          info: {
+            Genre: "Horror, Sci-Fi",
+            Director: "Your mom",
+            Music: "Hildur Guðnadóttir",
+          },
+        },
+      ];
+
+      const hero = document.getElementById("hero"),
+        titleEl = document.getElementById("title"),
+        descriptionEl = document.getElementById("description"),
+        infoEl = document.getElementById("info"),
+        thumbsContainer = document.getElementById("thumbnails"),
+        rateModal = document.getElementById("rateModal"),
+        rateTitle = document.getElementById("rateTitle"),
+        starsContainer = document.getElementById("stars"),
+        ratingValue = document.getElementById("ratingValue"),
+        likeIcon = document.getElementById("likeIcon"),
+        likeRow = document.querySelector(".like-row"),
+        reviewText = document.getElementById("reviewText");
+
+      let activeIndex = 0;
+
+      function renderMovie(i) {
+        const movie = movies[i];
+        hero.style.backgroundImage = `url('${movie.image}')`;
+        titleEl.textContent = movie.title;
+        descriptionEl.textContent = movie.description;
+        infoEl.innerHTML = Object.entries(movie.info)
+          .map(([k, v]) => `<div><strong>${k}</strong><span>${v}</span></div>`)
+          .join("");
+        document.querySelectorAll(".thumb").forEach((t, j) => {
+          t.classList.toggle("active", j === i);
+        });
+      }
+
+      movies.forEach((m, i) => {
+        const thumb = document.createElement("div");
+        thumb.className = "thumb";
+        thumb.style.backgroundImage = `url('${m.poster}')`;
+        thumb.addEventListener("click", () => {
+          activeIndex = i;
+          renderMovie(i);
+        });
+        thumbsContainer.appendChild(thumb);
+      });
+
+      renderMovie(activeIndex);
+
+      /* ===== RATE MODAL ===== */
+      let currentRating = 0,
+        liked = false;
+      function createStars() {
+        starsContainer.innerHTML = "";
+        for (let i = 1; i <= 5; i++) {
+          const star = document.createElement("div");
+          star.classList.add("star");
+          star.innerHTML = "★";
+          const left = document.createElement("div");
+          left.classList.add("half");
+          left.addEventListener("click", () => setRating(i - 0.5));
+          const right = document.createElement("div");
+          right.style.position = "absolute";
+          right.style.inset = "0";
+          right.style.left = "50%";
+          right.addEventListener("click", () => setRating(i));
+          star.appendChild(left);
+          star.appendChild(right);
+          starsContainer.appendChild(star);
+        }
+      }
+
+      function setRating(value) {
+        currentRating = value;
+        ratingValue.textContent = value.toFixed(1);
+        document.querySelectorAll(".star").forEach((s, i) => {
+          s.classList.toggle("filled", i + 1 <= value);
+        });
+      }
+      function toggleLike() {
+        liked = !liked;
+        likeIcon.textContent = liked ? "♥" : "♡";
+        likeRow.classList.toggle("liked", liked);
+      }
+      function openRateModal() {
+        createStars();
+        setRating(0);
+        liked = false;
+        likeIcon.textContent = "♡";
+        likeRow.classList.remove("liked");
+        reviewText.value = "";
+        rateTitle.textContent = `Rate "${movies[activeIndex].title}"`;
+        rateModal.classList.remove("hidden");
+      }
+      function closeRateModal() {
+        rateModal.classList.add("hidden");
+      }
+      function closeOnBg(e) {
+        if (e.target === rateModal) closeRateModal();
+      }
+      function submitRating() {
+        console.log({
+          movie: movies[activeIndex].title,
+          rating: currentRating,
+          liked,
+          review: reviewText.value,
+        });
+        closeRateModal();
+      }
+
+      /* ===== LEARN MORE ===== */
+      function goToMovie() {
+        const movie = movies[activeIndex];
+        const urlTitle = encodeURIComponent(movie.title);
+        window.location.href = `movie.html?title=${urlTitle}`;
+      }
+    </script>
+  </body>
+</html>

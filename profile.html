@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile — Movie App</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Inter, sans-serif;
+        background: #031e2a;
+        color: #fff0d0;
+      }
+
+      .profile-layout {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        min-height: 100vh;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        padding: 24px;
+        border-right: 1px solid rgba(255, 240, 208, 0.06);
+      }
+
+      .avatar-container {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 16px;
+      }
+
+      .avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #bd0000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      }
+
+      .username {
+        font-weight: 600;
+        font-size: 18px;
+        color: #fff0d0;
+      }
+
+      .bio {
+        font-size: 13px;
+        opacity: 0.8;
+        margin: 6px 0 20px;
+        color: #fff0d0;
+      }
+
+      .nav a {
+        display: block;
+        padding: 6px 0;
+        font-size: 14px;
+        color: rgba(255, 240, 208, 0.75);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+
+      .nav a:hover {
+        color: #bd0000;
+      }
+
+      /* MAIN */
+      .main {
+        padding: 32px;
+        display: grid;
+        grid-template-columns: 1fr 280px;
+        gap: 40px;
+      }
+
+      /* LEFT CONTENT GRID */
+      .left-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+      }
+
+      .left-main {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+      }
+
+      .reviews-section .section {
+        background: #03354c;
+        padding: 16px;
+        border-radius: 8px;
+      }
+
+      .section h2 {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 14px;
+        color: #fff0d0;
+        opacity: 0.85;
+      }
+
+      .row {
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+      }
+
+      .poster {
+        width: 140px;
+        height: 210px;
+        border-radius: 8px;
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+        box-shadow: 0 10px 30px rgba(189, 0, 0, 0.4);
+      }
+
+      /* RATING BARS */
+      .ratings {
+        display: flex;
+        align-items: flex-end;
+        height: 180px;
+        gap: 12px;
+      }
+
+      .bar {
+        width: 36px;
+        background: #bd0000;
+        border-radius: 6px 6px 0 0;
+        transition: height 0.3s ease;
+      }
+
+      /* REVIEW */
+      .review {
+        font-size: 14px;
+        color: #fff0d0;
+      }
+
+      .review span {
+        display: block;
+        opacity: 0.7;
+        font-size: 12px;
+        margin-top: 4px;
+      }
+
+      /* MEDALS */
+      .medals {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .medal-section h3 {
+        font-size: 13px;
+        font-weight: 500;
+        opacity: 0.75;
+        margin-bottom: 12px;
+        color: #fff0d0;
+        cursor: pointer;
+      }
+
+      .medal-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      .medal {
+        text-align: center;
+        cursor: default;
+      }
+
+      .medal-circle {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #03354c, #1b2a36);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 6px;
+        box-shadow: inset 0 0 0 2px rgba(255, 240, 208, 0.05);
+        transition: transform 0.2s ease;
+      }
+
+      .medal.unlocked .medal-circle {
+        background: linear-gradient(145deg, #bd0000, #ff7f7f);
+        box-shadow: 0 0 0 2px rgba(189, 0, 0, 0.4);
+      }
+
+      .medal.locked {
+        opacity: 0.35;
+      }
+
+      .medal:hover .medal-circle {
+        transform: scale(1.08);
+      }
+
+      .medal-label {
+        font-size: 11px;
+        opacity: 0.7;
+        color: #fff0d0;
+      }
+
+      /* POSTER HOVER EFFECT */
+      .poster-wrapper {
+        position: relative;
+        flex-shrink: 0;
+        transition: transform 0.3s ease;
+      }
+
+      .poster-wrapper:hover {
+        transform: scale(1.15);
+        z-index: 10;
+      }
+
+      .poster-rating {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #bd0000;
+        color: #fff0d0;
+        font-size: 14px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+
+      .poster-wrapper:hover .poster-rating {
+        opacity: 1;
+      }
+
+      .streak-container-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .streak-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: #03354c;
+        padding: 12px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        color: #fff0d0;
+        transition: transform 0.2s ease;
+      }
+
+      .streak-box:hover {
+        transform: scale(1.05);
+      }
+
+      .streak-value {
+        font-weight: 600;
+        font-size: 18px;
+        color: #bd0000;
+      }
+
+      .streak-label {
+        font-size: 12px;
+        opacity: 0.85;
+        margin-top: 2px;
+        text-align: center;
+      }
+
+      /* MODAL STYLES */
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(3, 30, 42, 0.85);
+      }
+
+      .modal-content {
+        background-color: #03354c;
+        margin: 10% auto;
+        padding: 24px;
+        border-radius: 12px;
+        width: 80%;
+        max-width: 600px;
+        color: #fff0d0;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        text-align: center;
+      }
+
+      .close {
+        color: #bd0000;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .close:hover {
+        color: #ff7f7f;
+      }
+
+      .modal-medal-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-top: 20px;
+      }
+
+      .modal-medal-grid .medal-circle img {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+
+      .medal-circle img {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="profile-layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="avatar-container">
+          <img
+            class="avatar"
+            src="https://i.pinimg.com/736x/87/22/ec/8722ec261ddc86a44e7feb3b46836c10.jpg"
+            alt="Profile Picture"
+          />
+        </div>
+        <div class="username">Damià Carbonell</div>
+        <div class="bio">yeee movies go brr</div>
+
+        <div class="streak-container-vertical">
+          <div class="streak-box">
+            <div class="streak-value">12</div>
+            <div class="streak-label">🔥 Streak</div>
+          </div>
+          <div class="streak-box">
+            <div class="streak-value">2,340</div>
+            <div class="streak-label">⭐ Points</div>
+          </div>
+          <div class="streak-box">
+            <div class="streak-value">7</div>
+            <div class="streak-label">🏆 Level</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a href="index.html">Home</a>
+        </nav>
+      </aside>
+
+      <!-- MAIN (TWO COLUMNS) -->
+      <main class="main">
+        <div class="content-left">
+          <div class="left-grid">
+            <div class="left-main">
+              <div class="section">
+                <h2>FAVORITES</h2>
+                <div class="row" id="favorites"></div>
+              </div>
+
+              <div class="section">
+                <h2>RECENT ACTIVITY</h2>
+                <div class="row" id="recent"></div>
+              </div>
+
+              <div class="section">
+                <h2>RATINGS</h2>
+                <div class="ratings">
+                  <div class="bar" style="height: 40%"></div>
+                  <div class="bar" style="height: 60%"></div>
+                  <div class="bar" style="height: 85%"></div>
+                  <div class="bar" style="height: 95%"></div>
+                  <div class="bar" style="height: 70%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="reviews-section">
+              <div class="section">
+                <h2>RECENT REVIEWS</h2>
+                <div class="review">
+                  Be Kind Rewind ★★★
+                  <span>Watched 15 Dec 2025</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT MEDALS COLUMN -->
+        <aside class="medals">
+          <div class="medal-section">
+            <h3>Monthly Medals</h3>
+            <div class="medal-grid" id="monthlyMedals"></div>
+          </div>
+
+          <div class="medal-section">
+            <h3>Thematic Medals</h3>
+            <div class="medal-grid" id="thematicMedals"></div>
+          </div>
+
+          <div class="medal-section">
+            <h3>Completion Medals</h3>
+            <div class="medal-grid" id="completionMedals"></div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- MODAL -->
+    <div id="medalModal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Monthly Medals</h2>
+        <div class="modal-medal-grid" id="modalMonthlyMedals"></div>
+      </div>
+    </div>
+
+    <script>
+      // Posters
+      const favorites = [
+        "https://i.pinimg.com/736x/76/48/2a/76482aefd51a74c7f544173b343b4095.jpg",
+        "https://i.pinimg.com/originals/0e/20/09/0e2009c75b152b763a89e381e6640c0f.gif",
+        "https://i.pinimg.com/1200x/44/da/67/44da67389daab7a5ccd36679d8fa58a8.jpg",
+        "https://i.pinimg.com/736x/76/48/2a/76482aefd51a74c7f544173b343b4095.jpg",
+      ];
+
+      const recent = [...favorites];
+
+      const favoritesRow = document.getElementById("favorites");
+      const recentRow = document.getElementById("recent");
+
+      function createPoster(src) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "poster-wrapper";
+
+        const div = document.createElement("div");
+        div.className = "poster";
+        div.style.backgroundImage = `url('${src}')`;
+
+        const rating = document.createElement("div");
+        rating.className = "poster-rating";
+        rating.textContent = "★★★";
+
+        wrapper.appendChild(div);
+        wrapper.appendChild(rating);
+
+        wrapper.addEventListener("click", () => {
+          window.location.href = "movie.html";
+        });
+
+        return wrapper;
+      }
+
+      favorites.forEach((src) => favoritesRow.appendChild(createPoster(src)));
+      recent.forEach((src) => recentRow.appendChild(createPoster(src)));
+
+      // MEDALS
+      const monthlyMedals = [
+        { icon: "medals/jan.png", label: "January Streak", unlocked: true },
+        {
+          icon: "medals/feb.png",
+          label: "February Fever",
+          unlocked: true,
+        },
+        { icon: "img/mar.png", label: "March Madness", unlocked: false },
+      ];
+
+      const thematicMedals = [
+        { icon: "medals/scifi.png", label: "Sci-Fi Lover", unlocked: true },
+        { icon: "medals/horror.png", label: "Horror Night", unlocked: false },
+        { icon: "medals/auteur.png", label: "Auteur Mode", unlocked: false },
+      ];
+
+      const completionMedals = [
+        { icon: "medals/trilogy.png", label: "Trilogy Done", unlocked: true },
+        {
+          icon: "medals/filmography.png",
+          label: "Filmography",
+          unlocked: false,
+        },
+        {
+          icon: "medals/masterpiece.png",
+          label: "Masterpiece Run",
+          unlocked: false,
+        },
+      ];
+
+      function renderMedals(list, containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        list.forEach((medal) => {
+          const div = document.createElement("div");
+          div.className = `medal ${medal.unlocked ? "unlocked" : "locked"}`;
+          div.innerHTML = `
+            <div class="medal-circle">
+              <img src="${medal.icon}" alt="${medal.label}">
+            </div>
+            <div class="medal-label">${medal.label}</div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      renderMedals(monthlyMedals, "monthlyMedals");
+      renderMedals(thematicMedals, "thematicMedals");
+      renderMedals(completionMedals, "completionMedals");
+
+      // MODAL LOGIC
+      const monthlySection =
+        document.querySelector("#monthlyMedals").parentElement;
+      const modal = document.getElementById("medalModal");
+      const closeBtn = document.querySelector(".close");
+      const modalMedalsContainer =
+        document.getElementById("modalMonthlyMedals");
+
+      monthlySection.addEventListener("click", () => {
+        const allMonthlyMedals = [
+          {
+            icon: "medals/jan.png",
+            label: "January Streak",
+            unlocked: true,
+          },
+          {
+            icon: "medals/feb.png",
+            label: "February Fever",
+            unlocked: true,
+          },
+          { icon: "medals/mar.png", label: "March Madness", unlocked: false },
+          { icon: "medals/apr.png", label: "April Bloom", unlocked: true },
+          { icon: "medals/may.png", label: "May Sunshine", unlocked: true },
+          { icon: "medals/june.png", label: "June Jamboree", unlocked: false },
+          { icon: "medals/jul.png", label: "July Heat", unlocked: true },
+          { icon: "medals/aug.png", label: "August Glow", unlocked: true },
+          {
+            icon: "medals/sep.png",
+            label: "September Spirit",
+            unlocked: false,
+          },
+          {
+            icon: "medals/oct.png",
+            label: "October Treats",
+            unlocked: true,
+          },
+          {
+            icon: "medals/nov.png",
+            label: "November Feast",
+            unlocked: false,
+          },
+          {
+            icon: "medals/dec.png",
+            label: "December Cheers",
+            unlocked: true,
+          },
+        ];
+
+        renderMedals(allMonthlyMedals, "modalMonthlyMedals");
+        modal.style.display = "block";
+      });
+
+      closeBtn.addEventListener("click", () => (modal.style.display = "none"));
+      window.addEventListener("click", (e) => {
+        if (e.target == modal) modal.style.display = "none";
+      });
+    </script>
+  </body>
+</html>
